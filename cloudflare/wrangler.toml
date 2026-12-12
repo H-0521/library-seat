@@ -1,0 +1,17 @@
+name = "library-seat"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "library-seat"
+database_id = "a6a1f766-d829-4fc7-9b8e-86692851c88f"
+
+[vars]
+APP_REGISTRATION_ENABLED = "true"
