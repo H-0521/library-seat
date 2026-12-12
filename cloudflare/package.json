@@ -1,0 +1,15 @@
+{
+  "name": "library-seat-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:local": "wrangler d1 execute library-seat --local --file=./schema.sql && wrangler d1 execute library-seat --local --file=./seed.sql",
+    "db:remote": "wrangler d1 execute library-seat --remote --file=./schema.sql && wrangler d1 execute library-seat --remote --file=./seed.sql",
+    "tail": "wrangler tail"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
