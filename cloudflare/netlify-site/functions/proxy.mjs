@@ -1,5 +1,6 @@
 const WORKER_ORIGIN =
-  process.env.WORKER_ORIGIN || 'https://library-seat.handy-jumpsuit.workers.dev';
+  process.env.WORKER_ORIGIN ||
+  'https://library-seat.libraryseat-h0521.workers.dev';
 
 const HOP_BY_HOP = new Set([
   'connection',
