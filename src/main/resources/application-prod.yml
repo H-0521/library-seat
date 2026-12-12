@@ -1,0 +1,11 @@
+server:
+  servlet:
+    session:
+      cookie:
+        secure: true
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/library_seat}
+    username: ${DB_USER:seat_app}
+    password: ${DB_PASSWORD:seat_app_2026}
