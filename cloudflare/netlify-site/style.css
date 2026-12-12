@@ -1,0 +1,22 @@
+body { font-family: "Microsoft YaHei", sans-serif; margin: 0; background: #f6f7f9; color: #222; }
+header { background: #1e5b9a; color: #fff; padding: 10px 20px; display: flex;
+         gap: 16px; align-items: center; }
+header h1 { font-size: 18px; margin: 0; flex: 1; }
+header a, header button { color: #fff; background: transparent; border: 1px solid #fff;
+                          padding: 4px 10px; border-radius: 4px; cursor: pointer;
+                          text-decoration: none; font-size: 13px; }
+.view { padding: 16px 24px; }
+.hidden { display: none; }
+.row { display: flex; gap: 8px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
+.row label { font-size: 14px; }
+input, select { padding: 5px 8px; border: 1px solid #bbb; border-radius: 4px; font-size: 14px; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0 20px; background: #fff; }
+th, td { border: 1px solid #c8c8c8; padding: 6px 8px; text-align: left; font-size: 13px; }
+th { background: #eef3f8; }
+button { cursor: pointer; padding: 4px 10px; border: 1px solid #1e5b9a;
+         background: #1e5b9a; color: #fff; border-radius: 4px; font-size: 13px; }
+button.danger { background: #b23b3b; border-color: #b23b3b; }
+button.plain { background: #fff; color: #1e5b9a; }
+.msg { color: #b23b3b; min-height: 1.2em; }
+.hint { font-size: 13px; color: #555; }
+.hint a { color: #1e5b9a; }
