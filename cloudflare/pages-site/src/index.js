@@ -1,4 +1,15 @@
-import { changePassword, csrf, csrfCheck, login, logout, me, register } from './auth.js';
+import {
+  changePassword,
+  csrf,
+  csrfCheck,
+  forgotPassword,
+  login,
+  logout,
+  me,
+  register,
+  resetPassword,
+  updateEmail,
+} from './auth.js';
 import { available, cancel, checkin, mine, reserve } from './seats.js';
 import {
   addSeat,
@@ -25,6 +36,9 @@ async function routeApi(request, env, url) {
   if (path === '/api/auth/register' && method === 'POST') return register(request, env);
   if (path === '/api/auth/me' && method === 'GET') return me(request, env);
   if (path === '/api/auth/change-password' && method === 'POST') return changePassword(request, env);
+  if (path === '/api/auth/email' && method === 'POST') return updateEmail(request, env);
+  if (path === '/api/auth/forgot-password' && method === 'POST') return forgotPassword(request, env);
+  if (path === '/api/auth/reset-password' && method === 'POST') return resetPassword(request, env);
   if (path === '/api/auth/logout' && method === 'POST') return logout(request, env);
 
   if (path === '/api/seats/available' && method === 'GET') return available(request, env);
