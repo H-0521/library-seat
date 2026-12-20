@@ -10,6 +10,7 @@ import {
   randomToken,
   readJson,
   sha256Hex,
+  validatePassword,
   verifyPassword,
 } from './util.js';
 
@@ -142,9 +143,7 @@ export async function register(request, env) {
   if (!name || name.length > 20 || !NAME_RE.test(name)) {
     throw new ApiError(400, '姓名只能包含中文、字母、数字、空格、点、短横线或·', 'INVALID_NAME');
   }
-  if (password.length < 6 || password.length > 32) {
-    throw new ApiError(400, '密码长度需为 6-32 位', 'INVALID_PASSWORD');
-  }
+  validatePassword(password);
   if (phone.length > 20) {
     throw new ApiError(400, '手机号不能超过 20 个字符', 'INVALID_PHONE');
   }
@@ -179,6 +178,48 @@ export async function register(request, env) {
     200,
     { 'Set-Cookie': session.cookie },
   );
+}
+
+export async function changePassword(request, env) {
+  const auth = await requireAuth(request, env);
+  const body = await readJson(request);
+  const currentPassword = String(body.currentPassword || '');
+  const newPassword = String(body.newPassword || '');
+  if (!currentPassword) {
+    throw new ApiError(400, '请输入当前密码', 'INVALID_PASSWORD');
+  }
+  validatePassword(newPassword);
+  if (currentPassword === newPassword) {
+    throw new ApiError(400, '新密码不能与当前密码相同', 'SAME_PASSWORD');
+  }
+
+  let row;
+  if (auth.type === 'admin') {
+    row = await first(env, 'SELECT password_hash FROM admin WHERE admin_id = ?', Number(auth.id));
+  } else {
+    row = await first(env, 'SELECT password_hash FROM student WHERE student_id = ?', auth.id);
+  }
+  if (!row) throw new ApiError(401, '未登录');
+  if (!(await verifyPassword(currentPassword, row.password_hash))) {
+    throw new ApiError(400, '当前密码不正确', 'WRONG_PASSWORD');
+  }
+
+  const passwordHash = await hashPassword(newPassword);
+  if (auth.type === 'admin') {
+    await run(env, 'UPDATE admin SET password_hash = ? WHERE admin_id = ?', passwordHash, Number(auth.id));
+  } else {
+    await run(env, 'UPDATE student SET password_hash = ? WHERE student_id = ?', passwordHash, auth.id);
+  }
+
+  // 修改成功后轮换会话，其他设备上的旧会话全部失效
+  await run(
+    env,
+    'DELETE FROM session WHERE user_type = ? AND user_id = ?',
+    auth.type,
+    String(auth.id),
+  );
+  const session = await createSession(env, auth.type, auth.id, request);
+  return json({ ok: true }, 200, { 'Set-Cookie': session.cookie });
 }
 
 export async function me(request, env) {
