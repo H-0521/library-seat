@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>图书馆座位预约系统</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>图书馆座位预约与信用管理系统</h1>
+  <span id="userBar"></span>
+  <a id="adminLink" class="hidden" href="/admin.html">管理后台</a>
+  <button id="logoutBtn" class="hidden" onclick="logout()">退出</button>
+</header>
+
+<section id="view-login" class="view">
+  <h2>登录</h2>
+  <div class="row">
+    <select id="role">
+      <option value="student">学生</option>
+      <option value="admin">管理员</option>
+    </select>
+    <input id="loginId" placeholder="学号 / 管理员编号">
+    <input id="loginPwd" type="password" placeholder="密码">
+    <button onclick="login()">登录</button>
+  </div>
+  <p id="loginMsg" class="msg"></p>
+  <p class="hint">还没有学生账号？<a href="#" onclick="showRegister();return false;">立即注册</a> · 忘记密码请联系管理员重置</p>
+</section>
+
+<section id="view-register" class="view hidden">
+  <h2>注册学生账号</h2>
+  <div class="row">
+    <input id="regId" placeholder="学号（4-20 位字母/数字）" autocomplete="username">
+    <input id="regName" placeholder="姓名">
+    <input id="regPhone" placeholder="手机号（可选）" autocomplete="tel">
+  </div>
+  <div class="row">
+    <input id="regPwd" type="password" placeholder="密码（6-32 位）" autocomplete="new-password">
+    <input id="regPwd2" type="password" placeholder="确认密码" autocomplete="new-password">
+    <button onclick="register()">注册并登录</button>
+  </div>
+  <p id="registerMsg" class="msg"></p>
+  <p class="hint">已有账号？<a href="#" onclick="showLogin();return false;">返回登录</a></p>
+</section>
+
+<section id="view-main" class="view hidden">
+  <h2>查询空闲座位</h2>
+  <div class="row">
+    <label>日期 <input id="date" type="date"></label>
+    <label>开始 <input id="start" type="time" value="09:00"></label>
+    <label>结束 <input id="end" type="time" value="11:00"></label>
+    <button onclick="searchSeats()">查询</button>
+  </div>
+  <table>
+    <thead><tr><th>座位ID</th><th>楼层</th><th>区域</th><th>编号</th><th>操作</th></tr></thead>
+    <tbody id="seatBody"><tr><td colspan="5">请选择时间后查询</td></tr></tbody>
+  </table>
+
+  <h2>我的预约</h2>
+  <table>
+    <thead><tr><th>日期</th><th>时段</th><th>座位</th><th>状态</th><th>操作</th></tr></thead>
+    <tbody id="mineBody"></tbody>
+  </table>
+
+  <h2>我的信用与违约</h2>
+  <p>当前信用分：<b id="credit">--</b></p>
+  <ul id="violationList"></ul>
+
+  <h2>修改登录密码</h2>
+  <div class="row">
+    <input id="curPwd" type="password" placeholder="当前密码" autocomplete="current-password">
+    <input id="newPwd" type="password" placeholder="新密码（6-32 位）" autocomplete="new-password">
+    <input id="newPwd2" type="password" placeholder="确认新密码" autocomplete="new-password">
+    <button onclick="changePassword()">修改密码</button>
+  </div>
+  <p id="pwdMsg" class="msg"></p>
+</section>
+
+<script src="/api.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
