@@ -31,7 +31,9 @@ async function api(url, opt = {}) {
   const data = await r.json().catch(() => ({}));
   if (!r.ok) {
     if (r.status === 401 || r.status === 403) csrfToken = null;
-    throw new Error(data.error || ('请求失败 ' + r.status));
+    const error = new Error(data.error || ('请求失败 ' + r.status));
+    error.status = r.status;
+    throw error;
   }
   return data;
 }
