@@ -1,5 +1,6 @@
 import { all, first, lastId, run } from './db.js';
 import { requireAuth, resolvePatron } from './auth.js';
+import { runViolationJob } from './cron.js';
 import {
   ApiError,
   json,
@@ -59,6 +60,9 @@ export async function reserve(request, env) {
   const start = String(body.start || '');
   const end = String(body.end || '');
   validateRange(date, start, end);
+  if (parseDateTime(date, start) <= Date.now()) {
+    throw new ApiError(400, '不能预约已经开始的时间段', 'TIME_PASSED');
+  }
 
   const seat = await first(env, 'SELECT seat_status FROM seat WHERE seat_id = ?', seatId);
   if (!seat || seat.seat_status !== 'ACTIVE') {
@@ -151,18 +155,24 @@ export async function cancel(request, env, id) {
     id,
     patron,
   );
-  if (!row || row.reservation_status !== 'PENDING') {
-    throw new ApiError(409, '不可取消（已开始或状态不符）', 'STATE_CONFLICT');
+  if (!row) {
+    throw new ApiError(409, '不可取消（状态不符）', 'STATE_CONFLICT');
   }
   const start = parseDateTime(row.reserve_date, row.start_time);
-  if (Date.now() >= start) {
+  const canCancelPending =
+    row.reservation_status === 'PENDING' && Date.now() < start + 15 * 60 * 1000;
+  const canFinishInUse = row.reservation_status === 'IN_USE';
+  if (!canCancelPending && !canFinishInUse) {
     throw new ApiError(409, '不可取消（已开始或状态不符）', 'STATE_CONFLICT');
   }
 
+  const nextStatus = row.reservation_status === 'IN_USE' ? 'COMPLETED' : 'CANCELED';
   await run(
     env,
-    "UPDATE reservation SET reservation_status = 'CANCELED' WHERE reservation_id = ?",
+    'UPDATE reservation SET reservation_status = ? WHERE reservation_id = ? AND reservation_status = ?',
+    nextStatus,
     id,
+    row.reservation_status,
   );
   return json({ reservation: await loadReservation(env, id) });
 }
@@ -171,6 +181,9 @@ export async function mine(request, env) {
   const auth = await requireAuth(request, env);
   const url = new URL(request.url);
   const patron = await resolvePatron(env, auth, url.searchParams.get('studentId'));
+
+  // Workers Free 没有 Cron；打开“我的预约”时顺手处理该学生的超时预约
+  await runViolationJob(env, patron);
 
   const reservations = await all(
     env,
