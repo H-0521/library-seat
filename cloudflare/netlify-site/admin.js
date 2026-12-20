@@ -111,6 +111,64 @@ async function adminReserve(seatId) {
   } catch (e) { alert(e.message); }
 }
 
+async function resetStudentPassword() {
+  const studentId = $('#resetStudentId').value.trim();
+  const newPassword = $('#resetNewPwd').value;
+  const confirmPassword = $('#resetNewPwd2').value;
+  const msg = $('#resetPwdMsg');
+  msg.textContent = '';
+  if (!studentId) { msg.textContent = '请输入学生学号'; return; }
+  if (newPassword.length < 6 || newPassword.length > 32) {
+    msg.textContent = '新密码长度需为 6-32 位'; return;
+  }
+  if (newPassword !== confirmPassword) {
+    msg.textContent = '两次输入的新密码不一致'; return;
+  }
+  if (!confirm('确认重置学生 ' + studentId + ' 的密码？')) return;
+  try {
+    await api('/api/admin/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ studentId, newPassword })
+    });
+    $('#resetStudentId').value = '';
+    $('#resetNewPwd').value = '';
+    $('#resetNewPwd2').value = '';
+    alert('学生密码已重置，旧登录已失效');
+  } catch (e) {
+    msg.textContent = e.message;
+  }
+}
+
+async function changeAdminPassword() {
+  const currentPassword = $('#adminCurPwd').value;
+  const newPassword = $('#adminNewPwd').value;
+  const confirmPassword = $('#adminNewPwd2').value;
+  const msg = $('#adminPwdMsg');
+  msg.textContent = '';
+  if (!currentPassword) { msg.textContent = '请输入当前密码'; return; }
+  if (newPassword.length < 6 || newPassword.length > 32) {
+    msg.textContent = '新密码长度需为 6-32 位'; return;
+  }
+  if (newPassword !== confirmPassword) {
+    msg.textContent = '两次输入的新密码不一致'; return;
+  }
+  if (newPassword === currentPassword) {
+    msg.textContent = '新密码不能与当前密码相同'; return;
+  }
+  try {
+    await api('/api/auth/change-password', {
+      method: 'POST',
+      body: JSON.stringify({ currentPassword, newPassword })
+    });
+    $('#adminCurPwd').value = '';
+    $('#adminNewPwd').value = '';
+    $('#adminNewPwd2').value = '';
+    alert('管理员密码修改成功，其他设备上的登录已失效');
+  } catch (e) {
+    msg.textContent = e.message;
+  }
+}
+
 async function loadReservations() {
   const { reservations } = await api('/api/admin/reservations');
   $('#resBody').innerHTML = reservations.map(r => `
