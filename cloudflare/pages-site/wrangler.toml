@@ -1,0 +1,13 @@
+name = "library-seat-pages"
+pages_build_output_dir = "./public"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "library-seat"
+database_id = "0a8a094b-46a8-4efc-9303-00c914fb24ad"
+
+[vars]
+APP_REGISTRATION_ENABLED = "true"
+APP_PUBLIC_URL = "https://library-seat-h0521.netlify.app"
+EMAIL_FUNCTION_URL = "https://library-seat-h0521.netlify.app/.netlify/functions/send-email"
