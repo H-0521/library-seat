@@ -26,7 +26,7 @@
     <button onclick="login()">登录</button>
   </div>
   <p id="loginMsg" class="msg"></p>
-  <p class="hint">还没有学生账号？<a href="#" onclick="showRegister();return false;">立即注册</a></p>
+  <p class="hint">还没有学生账号？<a href="#" onclick="showRegister();return false;">立即注册</a> · 忘记密码请联系管理员重置</p>
 </section>
 
 <section id="view-register" class="view hidden">
@@ -67,6 +67,15 @@
   <h2>我的信用与违约</h2>
   <p>当前信用分：<b id="credit">--</b></p>
   <ul id="violationList"></ul>
+
+  <h2>修改登录密码</h2>
+  <div class="row">
+    <input id="curPwd" type="password" placeholder="当前密码" autocomplete="current-password">
+    <input id="newPwd" type="password" placeholder="新密码（6-32 位）" autocomplete="new-password">
+    <input id="newPwd2" type="password" placeholder="确认新密码" autocomplete="new-password">
+    <button onclick="changePassword()">修改密码</button>
+  </div>
+  <p id="pwdMsg" class="msg"></p>
 </section>
 
 <script src="/api.js"></script>
