@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>图书馆座位预约 · 管理后台</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>管理后台</h1>
+  <span id="userBar"></span>
+  <a href="/index.html">返回学生端</a>
+  <button onclick="logout()">退出</button>
+</header>
+
+<section id="view-admin-login" class="view">
+  <h2>管理员登录</h2>
+  <div class="row">
+    <input id="adminId" placeholder="管理员编号（如 1）">
+    <input id="adminPwd" type="password" placeholder="密码">
+    <button onclick="adminLogin()">登录</button>
+  </div>
+  <p id="loginMsg" class="msg"></p>
+</section>
+
+<section id="view-admin" class="view hidden">
+  <h2>座位管理</h2>
+  <div class="row">
+    <input id="newFloor" placeholder="楼层，如 3F">
+    <input id="newArea" placeholder="区域，如 A区">
+    <input id="newNumber" placeholder="编号，如 A-01">
+    <button onclick="addSeat()">新增座位</button>
+    <button class="plain" onclick="loadSeats()">刷新</button>
+  </div>
+  <table>
+    <thead><tr><th>ID</th><th>楼层</th><th>区域</th><th>编号</th><th>状态</th><th>操作</th></tr></thead>
+    <tbody id="seatBody"></tbody>
+  </table>
+
+  <h2>替学生订座</h2>
+  <div class="row">
+    <input id="pickStudentId" placeholder="学生学号，如 2023001">
+    <label>日期 <input id="pickDate" type="date"></label>
+    <label>开始 <input id="pickStart" type="time" value="09:00"></label>
+    <label>结束 <input id="pickEnd" type="time" value="11:00"></label>
+    <button onclick="loadPickSeats()">查询空闲座位</button>
+  </div>
+  <table>
+    <thead><tr><th>座位ID</th><th>楼层</th><th>区域</th><th>编号</th><th>操作</th></tr></thead>
+    <tbody id="pickSeatBody"><tr><td colspan="5">请填写学号与时间后查询</td></tr></tbody>
+  </table>
+
+  <h2>重置学生密码</h2>
+  <div class="row">
+    <input id="resetStudentId" placeholder="学生学号，如 2023001">
+    <input id="resetNewPwd" type="password" placeholder="新密码（6-32 位）" autocomplete="new-password">
+    <input id="resetNewPwd2" type="password" placeholder="确认新密码" autocomplete="new-password">
+    <button class="danger" onclick="resetStudentPassword()">重置密码</button>
+  </div>
+  <p id="resetPwdMsg" class="msg"></p>
+  <p class="hint">重置后该学生所有设备上的登录都会失效，需用新密码重新登录。</p>
+
+  <h2>修改管理员密码</h2>
+  <div class="row">
+    <input id="adminCurPwd" type="password" placeholder="当前密码" autocomplete="current-password">
+    <input id="adminNewPwd" type="password" placeholder="新密码（6-32 位）" autocomplete="new-password">
+    <input id="adminNewPwd2" type="password" placeholder="确认新密码" autocomplete="new-password">
+    <button onclick="changeAdminPassword()">修改密码</button>
+  </div>
+  <p id="adminPwdMsg" class="msg"></p>
+
+  <h2>全部预约</h2>
+  <button class="plain" onclick="loadReservations()">刷新</button>
+  <table>
+    <thead><tr><th>ID</th><th>学生</th><th>日期</th><th>时段</th><th>座位</th><th>状态</th><th>签到时间</th></tr></thead>
+    <tbody id="resBody"></tbody>
+  </table>
+
+  <h2>违约记录</h2>
+  <button class="danger" onclick="runViolations()">运行违约扫描</button>
+  <button class="plain" onclick="loadViolations()">刷新</button>
+  <table>
+    <thead><tr><th>ID</th><th>学生</th><th>预约ID</th><th>原因</th><th>时间</th></tr></thead>
+    <tbody id="vioBody"></tbody>
+  </table>
+</section>
+
+<script src="/api.js"></script>
+<script src="/admin.js"></script>
+</body>
+</html>
