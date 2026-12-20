@@ -51,6 +51,25 @@
     <tbody id="pickSeatBody"><tr><td colspan="5">请填写学号与时间后查询</td></tr></tbody>
   </table>
 
+  <h2>重置学生密码</h2>
+  <div class="row">
+    <input id="resetStudentId" placeholder="学生学号，如 2023001">
+    <input id="resetNewPwd" type="password" placeholder="新密码（6-32 位）" autocomplete="new-password">
+    <input id="resetNewPwd2" type="password" placeholder="确认新密码" autocomplete="new-password">
+    <button class="danger" onclick="resetStudentPassword()">重置密码</button>
+  </div>
+  <p id="resetPwdMsg" class="msg"></p>
+  <p class="hint">重置后该学生所有设备上的登录都会失效，需用新密码重新登录。</p>
+
+  <h2>修改管理员密码</h2>
+  <div class="row">
+    <input id="adminCurPwd" type="password" placeholder="当前密码" autocomplete="current-password">
+    <input id="adminNewPwd" type="password" placeholder="新密码（6-32 位）" autocomplete="new-password">
+    <input id="adminNewPwd2" type="password" placeholder="确认新密码" autocomplete="new-password">
+    <button onclick="changeAdminPassword()">修改密码</button>
+  </div>
+  <p id="adminPwdMsg" class="msg"></p>
+
   <h2>全部预约</h2>
   <button class="plain" onclick="loadReservations()">刷新</button>
   <table>
