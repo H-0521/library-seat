@@ -1,7 +1,14 @@
 import { all, first, lastId, run } from './db.js';
 import { requireAdmin } from './auth.js';
 import { runViolationJob } from './cron.js';
-import { ApiError, json } from './util.js';
+import {
+  ApiError,
+  STUDENT_ID_RE,
+  hashPassword,
+  json,
+  readJson,
+  validatePassword,
+} from './util.js';
 
 export async function listSeats(request, env) {
   await requireAdmin(request, env);
@@ -61,6 +68,33 @@ export async function setSeatStatus(request, env, id) {
   if (!result?.meta?.changes) throw new ApiError(404, '座位不存在', 'SEAT_NOT_FOUND');
   const seat = await first(env, 'SELECT * FROM seat WHERE seat_id = ?', id);
   return json({ seat });
+}
+
+export async function resetStudentPassword(request, env) {
+  await requireAdmin(request, env);
+  const body = await readJson(request);
+  const studentId = String(body.studentId || '').trim();
+  const newPassword = String(body.newPassword || '');
+  if (!STUDENT_ID_RE.test(studentId)) {
+    throw new ApiError(400, '学号格式错误', 'INVALID_STUDENT_ID');
+  }
+  validatePassword(newPassword);
+
+  const student = await first(
+    env,
+    'SELECT student_id, student_name FROM student WHERE student_id = ?',
+    studentId,
+  );
+  if (!student) throw new ApiError(404, '学生不存在', 'STUDENT_NOT_FOUND');
+
+  const passwordHash = await hashPassword(newPassword);
+  await run(env, 'UPDATE student SET password_hash = ? WHERE student_id = ?', passwordHash, studentId);
+  await run(
+    env,
+    "DELETE FROM session WHERE user_type = 'student' AND user_id = ?",
+    studentId,
+  );
+  return json({ ok: true, studentId });
 }
 
 export async function listReservations(request, env) {
