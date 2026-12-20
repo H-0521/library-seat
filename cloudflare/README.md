@@ -18,6 +18,7 @@
 - 管理员座位增删/启停、替学生订座
 - 我的预约、信用分、违约记录
 - 超时未签到违约、扣 5 分（管理员页面手动触发扫描）
+- 登录后修改自己的密码；管理员按学号重置学生密码，并使旧会话全部失效
 - CSRF 双提交 Cookie、PBKDF2 密码哈希、会话 Cookie
 
 ## 本地开发
@@ -96,14 +97,24 @@ https://library-seat.<你的子域>.workers.dev
 - 学生：`2023001 / 123456`、`2023002 / 123456`
 - 新学生可以注册
 
-修改管理员密码：
+### 修改/重置密码
+
+- 学生和管理员登录后：页面中的“修改登录密码/修改管理员密码”，需要输入当前密码
+- 管理员后台：输入学生学号和临时新密码，可以重置学生密码；该学生所有旧会话立即失效
+- 修改自己的密码后，当前会话会轮换，其他设备上的旧会话失效
+- 这个项目没有配置邮箱服务，所以不提供“输入学号直接重发邮件”的自助找回；学生忘记密码时由管理员在后台重置
+
+管理员自己忘记密码时，用本机脚本恢复：
 
 ```bash
+cd cloudflare
 node scripts/hash-password.mjs '新的强密码'
-# 把输出的 pbkdf2$... 填到：
+# 把输出的 pbkdf2$... 填到下面 SQL：
 pnpm exec wrangler d1 execute library-seat --remote --command \
-  "UPDATE admin SET password_hash='pbkdf2$...' WHERE admin_id=1"
+  "UPDATE admin SET password_hash='pbkdf2$...' WHERE admin_id=1; DELETE FROM session WHERE user_type='admin' AND user_id='1'"
 ```
+
+学生忘记密码且没有管理员账号时，也可以用同样方式直接更新 `student` 表并删除该 `student_id` 的 session。
 
 ## 免费额度
 
@@ -127,7 +138,8 @@ pnpm exec wrangler d1 execute library-seat --remote --command \
 6. Deploy
 
 Netlify 的 `/api/*` 会由 `functions/proxy.mjs` 转发到
-`https://library-seat.handy-jumpsuit.workers.dev`，浏览器只访问 `*.netlify.app`。
+`https://library-seat.libraryseat-h0521.workers.dev`，浏览器只访问 `*.netlify.app`；
+当前线上入口是 `https://library-seat-h0521.netlify.app`。
 如果 Worker 地址变了，改 `functions/proxy.mjs` 顶部的 `WORKER_ORIGIN` 后重新部署。
 
 ## 关闭注册
