@@ -14,6 +14,7 @@ function hhmm(t) {
 
 function showRegister() {
   $('#view-login').classList.add('hidden');
+  $('#view-forgot').classList.add('hidden');
   $('#view-register').classList.remove('hidden');
   $('#loginMsg').textContent = '';
   $('#registerMsg').textContent = '';
@@ -22,9 +23,35 @@ function showRegister() {
 
 function showLogin() {
   $('#view-register').classList.add('hidden');
+  $('#view-forgot').classList.add('hidden');
   $('#view-login').classList.remove('hidden');
   $('#registerMsg').textContent = '';
+  $('#forgotMsg').textContent = '';
   $('#loginId').focus();
+}
+
+function showForgot() {
+  $('#view-login').classList.add('hidden');
+  $('#view-register').classList.add('hidden');
+  $('#view-forgot').classList.remove('hidden');
+  $('#loginMsg').textContent = '';
+  $('#forgotMsg').textContent = '';
+  $('#forgotEmail').focus();
+}
+
+async function sendReset() {
+  const email = $('#forgotEmail').value.trim();
+  const msg = $('#forgotMsg');
+  if (!email) { msg.textContent = '请输入邮箱'; return; }
+  try {
+    await api('/api/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email })
+    });
+    msg.textContent = '如果该邮箱存在，重置邮件已发送，请检查收件箱和垃圾箱';
+  } catch (e) {
+    msg.textContent = e.message;
+  }
 }
 
 async function login() {
@@ -58,6 +85,7 @@ async function register() {
         studentId: $('#regId').value.trim(),
         name: $('#regName').value.trim(),
         phone: $('#regPhone').value.trim(),
+        email: $('#regEmail').value.trim(),
         password
       })
     });
@@ -72,15 +100,18 @@ async function loadMe() {
   try {
     const me = await api('/api/auth/me');
     $('#userBar').textContent = me.username;
+    $('#emailInfo').textContent = me.email || '未绑定';
     $('#logoutBtn').classList.remove('hidden');
     if (me.admin) $('#adminLink').classList.remove('hidden');
     $('#view-login').classList.add('hidden');
     $('#view-register').classList.add('hidden');
+    $('#view-forgot').classList.add('hidden');
     $('#view-main').classList.remove('hidden');
     await loadMine();
   } catch (e) {
     $('#view-login').classList.remove('hidden');
     $('#view-register').classList.add('hidden');
+    $('#view-forgot').classList.add('hidden');
     $('#view-main').classList.add('hidden');
     $('#logoutBtn').classList.add('hidden');
     $('#adminLink').classList.add('hidden');
@@ -148,6 +179,27 @@ async function loadMine() {
     : '<li>暂无违约记录</li>';
 }
 
+async function updateEmail() {
+  const email = $('#bindEmail').value.trim();
+  const currentPassword = $('#bindPwd').value;
+  const msg = $('#emailMsg');
+  msg.textContent = '';
+  if (!email) { msg.textContent = '请输入邮箱'; return; }
+  if (!currentPassword) { msg.textContent = '请输入当前密码'; return; }
+  try {
+    const r = await api('/api/auth/email', {
+      method: 'POST',
+      body: JSON.stringify({ email, currentPassword })
+    });
+    $('#emailInfo').textContent = r.email;
+    $('#bindEmail').value = '';
+    $('#bindPwd').value = '';
+    alert('邮箱已保存');
+  } catch (e) {
+    msg.textContent = e.message;
+  }
+}
+
 async function changePassword() {
   const currentPassword = $('#curPwd').value;
   const newPassword = $('#newPwd').value;
@@ -189,4 +241,7 @@ async function cancelRes(id) {
   catch (e) { alert(e.message); }
 }
 
-loadMe();
+(async () => {
+  await loadMe();
+  if (location.hash === '#forgot') showForgot();
+})();
