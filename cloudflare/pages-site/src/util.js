@@ -163,6 +163,18 @@ export function validatePassword(password) {
   }
 }
 
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function normalizeEmail(value) {
+  return String(value || '').trim().toLowerCase();
+}
+
+export function validateEmail(email) {
+  if (!EMAIL_RE.test(email) || email.length > 254) {
+    throw new ApiError(400, '邮箱格式不正确', 'INVALID_EMAIL');
+  }
+}
+
 export function toInt(value) {
   const n = Number(value);
   return Number.isSafeInteger(n) ? n : null;
