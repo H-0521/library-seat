@@ -19,6 +19,7 @@
 - 我的预约、信用分、违约记录
 - 超时未签到违约、扣 5 分（管理员页面手动触发扫描）
 - 登录后修改自己的密码；管理员按学号重置学生密码，并使旧会话全部失效
+- 绑定邮箱后可通过邮箱找回密码（QQ SMTP，15 分钟一次性 token）
 - CSRF 双提交 Cookie、PBKDF2 密码哈希、会话 Cookie
 
 ## 本地开发
@@ -96,13 +97,15 @@ https://library-seat.<你的子域>.workers.dev
 - 管理员：`1` / 种子密码（部署交接时单独提供，不写进仓库）
 - 学生：`2023001 / 123456`、`2023002 / 123456`
 - 新学生可以注册
+- 邮箱字段是可选的；旧账号登录后可在“绑定邮箱”补绑，管理员账号也可在后台绑定
 
 ### 修改/重置密码
 
 - 学生和管理员登录后：页面中的“修改登录密码/修改管理员密码”，需要输入当前密码
 - 管理员后台：输入学生学号和临时新密码，可以重置学生密码；该学生所有旧会话立即失效
 - 修改自己的密码后，当前会话会轮换，其他设备上的旧会话失效
-- 这个项目没有配置邮箱服务，所以不提供“输入学号直接重发邮件”的自助找回；学生忘记密码时由管理员在后台重置
+- 忘记密码页输入已绑定邮箱，系统发送 15 分钟有效的一次性重置链接；链接使用一次后立即失效
+- 学生忘记密码也可以由管理员后台直接重置；没有配置 QQ SMTP 时，邮箱找回不可用，但管理员重置仍可用
 
 管理员自己忘记密码时，用本机脚本恢复：
 
@@ -115,6 +118,39 @@ pnpm exec wrangler d1 execute library-seat --remote --command \
 ```
 
 学生忘记密码且没有管理员账号时，也可以用同样方式直接更新 `student` 表并删除该 `student_id` 的 session。
+
+### QQ 邮箱 SMTP 找回密码
+
+项目使用 Netlify Function `functions/send-email.mjs` 通过 QQ 邮箱 SMTP 发信：
+
+1. QQ 邮箱网页版 → 设置 → 账号 → 开启 POP3/SMTP 服务，生成一个 **SMTP 授权码**（不是 QQ 登录密码）
+2. 在 Netlify 项目 `library-seat-h0521` 的 Environment variables 中设置：
+
+   | 变量 | 值 |
+   |---|---|
+   | `QQ_SMTP_USER` | 发件 QQ 邮箱，例如 `123456@qq.com` |
+   | `QQ_SMTP_PASS` | QQ 邮箱 SMTP 授权码 |
+   | `EMAIL_SHARED_SECRET` | 与 Worker 的 `EMAIL_SHARED_SECRET` 相同的一串随机值 |
+
+   `QQ_SMTP_PASS` 建议在 Netlify 里标记为 secret，不要写进代码或提交到 GitHub。
+3. Worker 已经配置：
+   - `APP_PUBLIC_URL = https://library-seat-h0521.netlify.app`
+   - `EMAIL_FUNCTION_URL = https://library-seat-h0521.netlify.app/.netlify/functions/send-email`
+   - 密钥：`wrangler secret put EMAIL_SHARED_SECRET`
+4. 重新部署 Netlify 站点，让函数读到环境变量。
+
+没有配置 `QQ_SMTP_PASS` 时，发送重置邮件会失败（HTTP 502），但登录、注册、管理员重置密码不受影响。QQ SMTP 默认使用 `smtp.qq.com:465` SSL；测试时可以临时设置 `QQ_SMTP_HOST`、`QQ_SMTP_PORT`、`QQ_SMTP_SECURE=false` 指向本地模拟 SMTP。
+
+### 升级已有 D1 数据库
+
+已有数据库需要执行一次邮箱字段迁移：
+
+```bash
+pnpm exec wrangler d1 execute library-seat --remote \
+  --file=./migrations/002_email_password_reset.sql
+```
+
+新数据库直接使用更新后的 `schema.sql`，不需要再执行这次迁移。
 
 ## 免费额度
 
