@@ -56,7 +56,7 @@ async function sendReset() {
 
 async function login() {
   try {
-    await api('/api/auth/login', {
+    const loginResult = await api('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify({
         role: $('#role').value,
@@ -65,6 +65,10 @@ async function login() {
       })
     });
     $('#loginMsg').textContent = '';
+    if (loginResult.admin) {
+      location.href = '/admin.html';
+      return;
+    }
     await loadMe();
   } catch (e) {
     $('#loginMsg').textContent = e.message;
@@ -99,6 +103,10 @@ async function register() {
 async function loadMe() {
   try {
     const me = await api('/api/auth/me');
+    if (me.admin) {
+      location.href = '/admin.html';
+      return;
+    }
     $('#userBar').textContent = me.username;
     if ($('#emailInfo')) $('#emailInfo').textContent = me.email || '未绑定';
     $('#logoutBtn').classList.remove('hidden');
