@@ -1,0 +1,5 @@
+# Local Netlify folder
+.netlify
+
+# Netlify Functions dependencies
+node_modules/
