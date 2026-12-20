@@ -22,6 +22,7 @@
     <button onclick="adminLogin()">登录</button>
   </div>
   <p id="loginMsg" class="msg"></p>
+  <p class="hint"><a href="/index.html#forgot">忘记管理员密码？用邮箱找回</a></p>
 </section>
 
 <section id="view-admin" class="view hidden">
@@ -60,6 +61,15 @@
   </div>
   <p id="resetPwdMsg" class="msg"></p>
   <p class="hint">重置后该学生所有设备上的登录都会失效，需用新密码重新登录。</p>
+
+  <h2>绑定管理员邮箱</h2>
+  <p class="hint">当前邮箱：<b id="adminEmailInfo">未绑定</b>（用于邮箱找回管理员密码）</p>
+  <div class="row">
+    <input id="adminBindEmail" type="email" placeholder="邮箱" autocomplete="email">
+    <input id="adminBindPwd" type="password" placeholder="当前密码" autocomplete="current-password">
+    <button onclick="updateAdminEmail()">保存邮箱</button>
+  </div>
+  <p id="adminEmailMsg" class="msg"></p>
 
   <h2>修改管理员密码</h2>
   <div class="row">
