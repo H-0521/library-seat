@@ -16,6 +16,7 @@ import {
   listReservations,
   listSeats,
   listViolations,
+  overview,
   resetStudentPassword,
   runViolations,
   setSeatStatus,
@@ -52,6 +53,7 @@ async function routeApi(request, env, url) {
     return cancel(request, env, id);
   }
 
+  if (path === '/api/admin/overview' && method === 'GET') return overview(request, env);
   if (path === '/api/admin/seats' && method === 'GET') return listSeats(request, env);
   if (path === '/api/admin/seats' && method === 'POST') return addSeat(request, env);
   if (path === '/api/admin/reservations' && method === 'GET') return listReservations(request, env);
