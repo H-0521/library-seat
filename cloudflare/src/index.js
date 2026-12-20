@@ -1,10 +1,11 @@
-import { csrf, csrfCheck, login, logout, me, register } from './auth.js';
+import { changePassword, csrf, csrfCheck, login, logout, me, register } from './auth.js';
 import { available, cancel, checkin, mine, reserve } from './seats.js';
 import {
   addSeat,
   listReservations,
   listSeats,
   listViolations,
+  resetStudentPassword,
   runViolations,
   setSeatStatus,
 } from './admin.js';
@@ -23,6 +24,7 @@ async function routeApi(request, env, url) {
   if (path === '/api/auth/login' && method === 'POST') return login(request, env);
   if (path === '/api/auth/register' && method === 'POST') return register(request, env);
   if (path === '/api/auth/me' && method === 'GET') return me(request, env);
+  if (path === '/api/auth/change-password' && method === 'POST') return changePassword(request, env);
   if (path === '/api/auth/logout' && method === 'POST') return logout(request, env);
 
   if (path === '/api/seats/available' && method === 'GET') return available(request, env);
@@ -41,6 +43,7 @@ async function routeApi(request, env, url) {
   if (path === '/api/admin/reservations' && method === 'GET') return listReservations(request, env);
   if (path === '/api/admin/violations' && method === 'GET') return listViolations(request, env);
   if (path === '/api/admin/run-violations' && method === 'POST') return runViolations(request, env);
+  if (path === '/api/admin/reset-password' && method === 'POST') return resetStudentPassword(request, env);
 
   const seatStatus = path.match(/^\/api\/admin\/seats\/(\d+)\/status$/);
   if (seatStatus && method === 'PATCH') return setSeatStatus(request, env, Number(seatStatus[1]));
@@ -65,16 +68,20 @@ function handleError(error) {
   return json({ error: '服务器内部错误' }, 500);
 }
 
+export async function handleApi(request, env) {
+  try {
+    csrfCheck(request);
+    return await routeApi(request, env, new URL(request.url));
+  } catch (error) {
+    return handleError(error);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/')) {
-      try {
-        csrfCheck(request);
-        return await routeApi(request, env, url);
-      } catch (error) {
-        return handleError(error);
-      }
+      return handleApi(request, env);
     }
     return env.ASSETS.fetch(request);
   },
