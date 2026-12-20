@@ -26,7 +26,18 @@
     <button onclick="login()">登录</button>
   </div>
   <p id="loginMsg" class="msg"></p>
-  <p class="hint">还没有学生账号？<a href="#" onclick="showRegister();return false;">立即注册</a> · 忘记密码请联系管理员重置</p>
+  <p class="hint">还没有学生账号？<a href="#" onclick="showRegister();return false;">立即注册</a> · <a href="#" onclick="showForgot();return false;">忘记密码？用邮箱找回</a></p>
+</section>
+
+<section id="view-forgot" class="view hidden">
+  <h2>通过邮箱重置密码</h2>
+  <p class="hint">输入你注册或绑定的邮箱，系统会发送一封重置链接邮件。</p>
+  <div class="row">
+    <input id="forgotEmail" type="email" placeholder="邮箱" autocomplete="email">
+    <button onclick="sendReset()">发送重置邮件</button>
+  </div>
+  <p id="forgotMsg" class="msg"></p>
+  <p class="hint"><a href="#" onclick="showLogin();return false;">返回登录</a></p>
 </section>
 
 <section id="view-register" class="view hidden">
@@ -35,6 +46,9 @@
     <input id="regId" placeholder="学号（4-20 位字母/数字）" autocomplete="username">
     <input id="regName" placeholder="姓名">
     <input id="regPhone" placeholder="手机号（可选）" autocomplete="tel">
+  </div>
+  <div class="row">
+    <input id="regEmail" type="email" placeholder="邮箱（可选，用于找回密码）" autocomplete="email">
   </div>
   <div class="row">
     <input id="regPwd" type="password" placeholder="密码（6-32 位）" autocomplete="new-password">
@@ -67,6 +81,15 @@
   <h2>我的信用与违约</h2>
   <p>当前信用分：<b id="credit">--</b></p>
   <ul id="violationList"></ul>
+
+  <h2>绑定邮箱</h2>
+  <p class="hint">当前邮箱：<b id="emailInfo">未绑定</b>（用于邮箱找回密码）</p>
+  <div class="row">
+    <input id="bindEmail" type="email" placeholder="邮箱" autocomplete="email">
+    <input id="bindPwd" type="password" placeholder="当前密码" autocomplete="current-password">
+    <button onclick="updateEmail()">保存邮箱</button>
+  </div>
+  <p id="emailMsg" class="msg"></p>
 
   <h2>修改登录密码</h2>
   <div class="row">
