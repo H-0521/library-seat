@@ -100,7 +100,7 @@ async function loadMe() {
   try {
     const me = await api('/api/auth/me');
     $('#userBar').textContent = me.username;
-    $('#emailInfo').textContent = me.email || '未绑定';
+    if ($('#emailInfo')) $('#emailInfo').textContent = me.email || '未绑定';
     $('#logoutBtn').classList.remove('hidden');
     if (me.admin) $('#adminLink').classList.remove('hidden');
     $('#view-login').classList.add('hidden');
@@ -155,6 +155,28 @@ function statusText(s) {
   })[s] || s;
 }
 
+function reservationTimes(r) {
+  const start = Date.parse(`${r.reserve_date}T${hhmm(r.start_time)}:00+08:00`);
+  const end = Date.parse(`${r.reserve_date}T${hhmm(r.end_time)}:00+08:00`);
+  return { start, end };
+}
+
+function reservationActions(r) {
+  if (r.reservation_status === 'PENDING') {
+    const { start, end } = reservationTimes(r);
+    const now = Date.now();
+    const checkin = now >= start - 15 * 60 * 1000 && now <= end
+      ? `<button onclick="checkin(${Number(r.reservation_id)})">签到</button>` : '';
+    const cancel = now < start + 15 * 60 * 1000
+      ? `<button class="danger" onclick="cancelRes(${Number(r.reservation_id)})">取消</button>` : '';
+    return checkin + cancel;
+  }
+  if (r.reservation_status === 'IN_USE') {
+    return `<button onclick="finishRes(${Number(r.reservation_id)})">结束使用</button>`;
+  }
+  return '';
+}
+
 async function loadMine() {
   const d = await api('/api/seats/mine');
   const list = d.reservations || [];
@@ -165,10 +187,7 @@ async function loadMine() {
         <td>${esc(hhmm(r.start_time))} - ${esc(hhmm(r.end_time))}</td>
         <td>${esc(r.floor)}-${esc(r.area)}-${esc(r.seat_number)}</td>
         <td>${esc(statusText(r.reservation_status))}</td>
-        <td>${r.reservation_status === 'PENDING'
-          ? `<button onclick="checkin(${r.reservation_id})">签到</button>
-             <button class="danger" onclick="cancelRes(${r.reservation_id})">取消</button>`
-          : ''}</td>
+        <td>${reservationActions(r)}</td>
       </tr>`).join('')
     : '<tr><td colspan="5">暂无预约记录</td></tr>';
 
@@ -237,6 +256,12 @@ async function checkin(id) {
 
 async function cancelRes(id) {
   if (!confirm('确认取消该预约？')) return;
+  try { await api(`/api/seats/${id}/cancel`, { method: 'POST' }); await loadMine(); }
+  catch (e) { alert(e.message); }
+}
+
+async function finishRes(id) {
+  if (!confirm('确认结束使用并释放该座位？')) return;
   try { await api(`/api/seats/${id}/cancel`, { method: 'POST' }); await loadMine(); }
   catch (e) { alert(e.message); }
 }
