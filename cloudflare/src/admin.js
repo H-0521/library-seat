@@ -10,13 +10,50 @@ import {
   validatePassword,
 } from './util.js';
 
+async function getSeats(env) {
+  return all(env, 'SELECT * FROM seat ORDER BY floor, area, seat_number');
+}
+
+async function getReservations(env) {
+  return all(
+    env,
+    `SELECT r.*, st.student_name, s.floor, s.area, s.seat_number
+       FROM reservation r
+       JOIN student st ON st.student_id = r.student_id
+       JOIN seat s ON s.seat_id = r.seat_id
+      ORDER BY r.reserve_date DESC, r.start_time DESC`,
+  );
+}
+
+async function getViolations(env) {
+  return all(
+    env,
+    `SELECT v.*, st.student_name
+       FROM violation v
+       JOIN student st ON st.student_id = v.student_id
+      ORDER BY v.violation_time DESC`,
+  );
+}
+
+export async function overview(request, env) {
+  const auth = await requireAdmin(request, env);
+  const [seats, reservations, violations, admin] = await Promise.all([
+    getSeats(env),
+    getReservations(env),
+    getViolations(env),
+    first(env, 'SELECT email FROM admin WHERE admin_id = ?', Number(auth.id)),
+  ]);
+  return json({
+    seats,
+    reservations,
+    violations,
+    me: { username: `adm:${auth.id}`, email: admin?.email || null },
+  });
+}
+
 export async function listSeats(request, env) {
   await requireAdmin(request, env);
-  const seats = await all(
-    env,
-    'SELECT * FROM seat ORDER BY floor, area, seat_number',
-  );
-  return json({ seats });
+  return json({ seats: await getSeats(env) });
 }
 
 export async function addSeat(request, env) {
@@ -99,15 +136,7 @@ export async function resetStudentPassword(request, env) {
 
 export async function listReservations(request, env) {
   await requireAdmin(request, env);
-  const reservations = await all(
-    env,
-    `SELECT r.*, st.student_name, s.floor, s.area, s.seat_number
-       FROM reservation r
-       JOIN student st ON st.student_id = r.student_id
-       JOIN seat s ON s.seat_id = r.seat_id
-      ORDER BY r.reserve_date DESC, r.start_time DESC`,
-  );
-  return json({ reservations });
+  return json({ reservations: await getReservations(env) });
 }
 
 export async function runViolations(request, env) {
@@ -118,12 +147,5 @@ export async function runViolations(request, env) {
 
 export async function listViolations(request, env) {
   await requireAdmin(request, env);
-  const violations = await all(
-    env,
-    `SELECT v.*, st.student_name
-       FROM violation v
-       JOIN student st ON st.student_id = v.student_id
-      ORDER BY v.violation_time DESC`,
-  );
-  return json({ violations });
+  return json({ violations: await getViolations(env) });
 }
