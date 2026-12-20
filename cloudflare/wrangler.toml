@@ -11,7 +11,9 @@ not_found_handling = "single-page-application"
 [[d1_databases]]
 binding = "DB"
 database_name = "library-seat"
-database_id = "a6a1f766-d829-4fc7-9b8e-86692851c88f"
+database_id = "0a8a094b-46a8-4efc-9303-00c914fb24ad"
 
 [vars]
 APP_REGISTRATION_ENABLED = "true"
+APP_PUBLIC_URL = "https://library-seat-h0521.netlify.app"
+EMAIL_FUNCTION_URL = "https://library-seat-h0521.netlify.app/.netlify/functions/send-email"
