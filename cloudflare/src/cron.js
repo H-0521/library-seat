@@ -4,11 +4,17 @@ import { parseDateTime } from './util.js';
 const GRACE_MS = 15 * 60 * 1000;
 const PENALTY = 5;
 
-export async function runViolationJob(env) {
-  const rows = await all(
-    env,
-    "SELECT reservation_id, student_id, reserve_date, start_time FROM reservation WHERE reservation_status = 'PENDING'",
-  );
+export async function runViolationJob(env, studentId = null) {
+  const rows = studentId
+    ? await all(
+        env,
+        "SELECT reservation_id, student_id, reserve_date, start_time FROM reservation WHERE reservation_status = 'PENDING' AND student_id = ?",
+        studentId,
+      )
+    : await all(
+        env,
+        "SELECT reservation_id, student_id, reserve_date, start_time FROM reservation WHERE reservation_status = 'PENDING'",
+      );
   const now = Date.now();
   let count = 0;
 
