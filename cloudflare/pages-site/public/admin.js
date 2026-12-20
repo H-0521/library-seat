@@ -31,22 +31,27 @@ async function adminLogin() {
 
 async function loadAll() {
   try {
-    const me = await api('/api/auth/me');
-    if (!me.admin) throw new Error('当前账号不是管理员');
-    $('#userBar').textContent = me.username;
-    $('#adminEmailInfo').textContent = me.email || '未绑定';
+    const d = await api('/api/admin/overview');
+    const me = d.me || {};
+    $('#userBar').textContent = me.username || '';
+    if ($('#adminEmailInfo')) $('#adminEmailInfo').textContent = me.email || '未绑定';
     $('#view-admin-login').classList.add('hidden');
     $('#view-admin').classList.remove('hidden');
-    await Promise.all([loadSeats(), loadReservations(), loadViolations()]);
+    renderSeats(d.seats || []);
+    renderReservations(d.reservations || []);
+    renderViolations(d.violations || []);
   } catch (e) {
-    $('#loginMsg').textContent = e.message;
-    $('#view-admin-login').classList.remove('hidden');
-    $('#view-admin').classList.add('hidden');
+    if (e.status === 401 || e.status === 403) {
+      $('#loginMsg').textContent = e.status === 403 ? '当前账号不是管理员' : '';
+      $('#view-admin-login').classList.remove('hidden');
+      $('#view-admin').classList.add('hidden');
+      return;
+    }
+    alert('加载后台数据失败：' + e.message);
   }
 }
 
-async function loadSeats() {
-  const { seats } = await api('/api/admin/seats');
+function renderSeats(seats) {
   $('#seatBody').innerHTML = seats.map(s => `
     <tr>
       <td>${esc(s.seat_id)}</td><td>${esc(s.floor)}</td><td>${esc(s.area)}</td><td>${esc(s.seat_number)}</td>
@@ -54,6 +59,11 @@ async function loadSeats() {
       <td><button onclick="toggleSeat(${Number(s.seat_id)}, '${s.seat_status === 'ACTIVE' ? 'ACTIVE' : 'DISABLED'}')">
         ${s.seat_status === 'ACTIVE' ? '停用' : '启用'}</button></td>
     </tr>`).join('');
+}
+
+async function loadSeats() {
+  const { seats } = await api('/api/admin/seats');
+  renderSeats(seats);
 }
 
 async function addSeat() {
@@ -191,13 +201,17 @@ async function changeAdminPassword() {
   }
 }
 
-async function loadReservations() {
-  const { reservations } = await api('/api/admin/reservations');
+function renderReservations(reservations) {
   $('#resBody').innerHTML = reservations.map(r => `
     <tr><td>${Number(r.reservation_id)}</td><td>${esc(r.student_name)}</td>
     <td>${esc(r.reserve_date)}</td><td>${esc(hhmm(r.start_time))} - ${esc(hhmm(r.end_time))}</td>
     <td>${esc(r.floor)}-${esc(r.area)}-${esc(r.seat_number)}</td>
     <td>${esc(r.reservation_status)}</td><td>${esc(r.check_in_time || '')}</td></tr>`).join('');
+}
+
+async function loadReservations() {
+  const { reservations } = await api('/api/admin/reservations');
+  renderReservations(reservations);
 }
 
 async function runViolations() {
@@ -209,12 +223,16 @@ async function runViolations() {
   } catch (e) { alert(e.message); }
 }
 
-async function loadViolations() {
-  const { violations } = await api('/api/admin/violations');
+function renderViolations(violations) {
   $('#vioBody').innerHTML = violations.map(v => `
     <tr><td>${Number(v.violation_id)}</td><td>${esc(v.student_name)}</td>
     <td>${Number(v.reservation_id)}</td><td>${esc(v.violation_reason)}</td>
     <td>${esc(v.violation_time)}</td></tr>`).join('');
+}
+
+async function loadViolations() {
+  const { violations } = await api('/api/admin/violations');
+  renderViolations(violations);
 }
 
 loadAll();
