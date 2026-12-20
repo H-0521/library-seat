@@ -34,6 +34,7 @@ async function loadAll() {
     const me = await api('/api/auth/me');
     if (!me.admin) throw new Error('当前账号不是管理员');
     $('#userBar').textContent = me.username;
+    $('#adminEmailInfo').textContent = me.email || '未绑定';
     $('#view-admin-login').classList.add('hidden');
     $('#view-admin').classList.remove('hidden');
     await Promise.all([loadSeats(), loadReservations(), loadViolations()]);
@@ -134,6 +135,27 @@ async function resetStudentPassword() {
     $('#resetNewPwd').value = '';
     $('#resetNewPwd2').value = '';
     alert('学生密码已重置，旧登录已失效');
+  } catch (e) {
+    msg.textContent = e.message;
+  }
+}
+
+async function updateAdminEmail() {
+  const email = $('#adminBindEmail').value.trim();
+  const currentPassword = $('#adminBindPwd').value;
+  const msg = $('#adminEmailMsg');
+  msg.textContent = '';
+  if (!email) { msg.textContent = '请输入邮箱'; return; }
+  if (!currentPassword) { msg.textContent = '请输入当前密码'; return; }
+  try {
+    const r = await api('/api/auth/email', {
+      method: 'POST',
+      body: JSON.stringify({ email, currentPassword })
+    });
+    $('#adminEmailInfo').textContent = r.email;
+    $('#adminBindEmail').value = '';
+    $('#adminBindPwd').value = '';
+    alert('管理员邮箱已保存');
   } catch (e) {
     msg.textContent = e.message;
   }
