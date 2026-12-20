@@ -157,6 +157,12 @@ export function validateRange(date, start, end) {
 export const STUDENT_ID_RE = /^[A-Za-z0-9_-]{4,20}$/;
 export const NAME_RE = /^[\p{L}\p{N}·.' -]{1,20}$/u;
 
+export function validatePassword(password) {
+  if (password.length < 6 || password.length > 32) {
+    throw new ApiError(400, '密码长度需为 6-32 位', 'INVALID_PASSWORD');
+  }
+}
+
 export function toInt(value) {
   const n = Number(value);
   return Number.isSafeInteger(n) ? n : null;
