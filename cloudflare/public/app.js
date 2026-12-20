@@ -148,6 +148,36 @@ async function loadMine() {
     : '<li>暂无违约记录</li>';
 }
 
+async function changePassword() {
+  const currentPassword = $('#curPwd').value;
+  const newPassword = $('#newPwd').value;
+  const confirmPassword = $('#newPwd2').value;
+  const msg = $('#pwdMsg');
+  msg.textContent = '';
+  if (!currentPassword) { msg.textContent = '请输入当前密码'; return; }
+  if (newPassword.length < 6 || newPassword.length > 32) {
+    msg.textContent = '新密码长度需为 6-32 位'; return;
+  }
+  if (newPassword !== confirmPassword) {
+    msg.textContent = '两次输入的新密码不一致'; return;
+  }
+  if (newPassword === currentPassword) {
+    msg.textContent = '新密码不能与当前密码相同'; return;
+  }
+  try {
+    await api('/api/auth/change-password', {
+      method: 'POST',
+      body: JSON.stringify({ currentPassword, newPassword })
+    });
+    $('#curPwd').value = '';
+    $('#newPwd').value = '';
+    $('#newPwd2').value = '';
+    alert('密码修改成功，其他设备上的登录已失效');
+  } catch (e) {
+    msg.textContent = e.message;
+  }
+}
+
 async function checkin(id) {
   try { await api(`/api/seats/${id}/checkin`, { method: 'POST' }); await loadMine(); }
   catch (e) { alert(e.message); }
